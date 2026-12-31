@@ -14,7 +14,10 @@ export function PrintSheet({
   return (
     <>
       <style>{`@media print { @page { size: A4 ${orientation}; margin: 0; } }`}</style>
-      <div className={`print-sheet ${crisp ? 'is-crisp' : ''}`} data-testid="print-sheet">
+      <div
+        className={`print-sheet ${orientation === 'landscape' ? 'is-landscape' : 'is-portrait'} ${crisp ? 'is-crisp' : ''}`}
+        data-testid="print-sheet"
+      >
         <img src={imageSrc} alt="" />
       </div>
     </>

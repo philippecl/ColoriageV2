@@ -72,24 +72,36 @@
   .print-sheet {
     display: flex !important;
     position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 190mm !important;
+    height: 277mm !important;
+    margin: 10mm !important;
+    padding: 0 !important;
     align-items: center !important;
     justify-content: center !important;
     background: #FFFFFF !important;
     filter: none !important;
-    padding: 10mm !important;
     box-sizing: border-box !important;
+    overflow: hidden !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .print-sheet.is-landscape {
+    width: 277mm !important;
+    height: 190mm !important;
   }
 
   .print-sheet img {
+    width: 100% !important;
+    height: 100% !important;
     max-width: 100% !important;
     max-height: 100% !important;
-    width: auto !important;
-    height: auto !important;
     object-fit: contain !important;
+    object-position: center !important;
     filter: none !important;
+    display: block !important;
   }
 
   .print-sheet.is-crisp img {
