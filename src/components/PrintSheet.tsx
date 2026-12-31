@@ -13,7 +13,7 @@ export function PrintSheet({
 
   return (
     <>
-      <style>{`@media print { @page { size: A4 ${orientation}; margin: 0; } }`}</style>
+      <style>{`@media print { @page { size: A4 ${orientation}; margin: 8mm; } }`}</style>
       <div
         className={`print-sheet ${orientation === 'landscape' ? 'is-landscape' : 'is-portrait'} ${crisp ? 'is-crisp' : ''}`}
         data-testid="print-sheet"
