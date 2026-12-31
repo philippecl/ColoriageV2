@@ -33,6 +33,12 @@
 - **GitHub Pages deployment:** Pushed to `https://github.com/philippecl/ColoriageV2` (`main`). Repository secret `VITE_APPS_SCRIPT_URL` is configured and GitHub Actions workflow (`deploy.yml`) builds and deploys automatically.
 - **Age calculation fix (`0dd860f`):** Google Sheets auto-converts `YYYY-MM` values (e.g., `2018-07`) into full Date strings (e.g., `"Sun Jul 01 2018 00:00:00 GMT+0200..."`). Updated `src/lib/age.ts` to parse `YYYY-MM`, ISO timestamps, and full JS/Sheets Date strings. Verified with unit tests (`37/37` passing).
 - **Error visibility fix (`0dd860f`):** Updated `TaggingModal.tsx` to display the backend `ApiError.message` when adding an image fails, making it easy to diagnose `DRIVE_FOLDER_ID` or Drive permission issues.
+- **One-click Drive sync (`8b440e7`, `b1aee39`):** Added `syncDriveFolder()` in `apps-script/Code.gs` and the **"Enregistrer les dessins du dossier" / "Tekeningen uit map registreren"** button in `ParentDiscoverTab.tsx` to auto-register PNG/JPG/WebP files dropped in the `Coloriages` Drive folder.
+- **Per-kid `'y'` column assignment (`56cdacd`):** Added `assigned_kids` support in `Code.gs` (`readDrawings_`), `src/types/index.ts`, and `src/lib/selection.ts`. Marking `'y'` in a kid's column (`sasha`, `eliott`, `stijn`) in the `Drawings` Sheet tab shows that drawing **only** for the marked kid(s).
+- **3 × 3 Gallery grid (`f3a9025`):** Updated `GalleryPage.tsx` to show **9 thumbnails** (`grid-cols-3`) instead of 15.
+- **Cross-platform print scaling fix (`7857d67`, `ab556b0`):** Updated `src/index.css` and `PrintSheet.tsx` to use static flow, `95vh` max height, `object-fit: contain`, and `@page { size: A4 <orientation>; margin: 8mm; }` for reliable fit-to-page printing on both macOS and iPadOS AirPrint.
+- **Direct Apps Script deployment via `clasp`:** Configured `apps-script/.clasp.json` and deployed version **`@2`** of `AKfycbzbETtYRaMOkBq9YrQBGyOqCGi7EZ9kkPUctSi_Odh-0vw2V4yD30TD5s_u3o3DQHQX` (`clasp push --force && clasp deploy`).
+- **User guide created:** Added [reference-userguide.md](./reference-userguide.md) with **Kids** and **Parents** chapters.
 
 ---
 
