@@ -14,6 +14,15 @@ export function getEligibleDrawings(
 
   return drawings.filter((d) => {
     if (!d.active) return false;
+
+    // Explicit per-kid column assignment ('y' in the Drawings sheet):
+    // When at least one kid is marked 'y', show ONLY for those marked kid(s).
+    if (d.assigned_kids && d.assigned_kids.length > 0) {
+      return d.assigned_kids.some(
+        (k) => normalizeTag(k) === normalizeTag(kid.id) || normalizeTag(k) === normalizeTag(kid.name)
+      );
+    }
+
     if (d.min_age > age || d.max_age < age) return false;
 
     const charFr = normalizeTag(d.character_fr);

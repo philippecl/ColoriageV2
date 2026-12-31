@@ -30,6 +30,7 @@ export interface Drawing {
   source_type: 'search' | 'upload' | 'url';
   added_at: string;
   active: boolean;
+  assigned_kids?: string[];
 }
 
 export interface CooldownEntry {

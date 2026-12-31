@@ -49,6 +49,17 @@ describe('getEligibleDrawings', () => {
     const ids = getEligibleDrawings(drawings, eliott, now).map((d) => d.id);
     expect(ids).toEqual(['general', 'match_fr', 'match_nl']);
   });
+
+  it('respects explicit per-kid assigned_kids ("y" column) over age/characters', () => {
+    const drawings = [
+      makeDrawing('for_sasha_only', { assigned_kids: ['sasha'] }),
+      makeDrawing('for_eliott', { min_age: 99, max_age: 99, assigned_kids: ['eliott'] }),
+      makeDrawing('unassigned', { assigned_kids: [] }),
+    ];
+
+    const ids = getEligibleDrawings(drawings, eliott, now).map((d) => d.id);
+    expect(ids).toEqual(['for_eliott', 'unassigned']);
+  });
 });
 
 describe('pickRandomBatch', () => {

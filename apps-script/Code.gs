@@ -145,7 +145,23 @@ function readKids_() {
 }
 
 function readDrawings_() {
+  var kids = readKids_();
   return getSheetRows_('Drawings').map(function (r) {
+    var assigned = [];
+    for (var i = 0; i < kids.length; i++) {
+      var k = kids[i];
+      var kidId = String(k.id || '');
+      var kidName = String(k.name || '');
+      var val = r[kidId];
+      if (val === undefined && kidName) val = r[kidName];
+      if (val === undefined && kidName) val = r[kidName.toLowerCase()];
+      if (val !== undefined) {
+        var norm = String(val).trim().toLowerCase();
+        if (norm === 'y' || norm === 'yes' || norm === 'true' || norm === '1') {
+          assigned.push(kidId);
+        }
+      }
+    }
     return {
       id: String(r.id),
       drive_file_id: String(r.drive_file_id),
@@ -163,6 +179,7 @@ function readDrawings_() {
       source_type: String(r.source_type || 'upload'),
       added_at: String(r.added_at || ''),
       active: parseBool_(r.active, true),
+      assigned_kids: assigned,
     };
   });
 }
@@ -364,6 +381,9 @@ function setupSheet() {
     'source_type',
     'added_at',
     'active',
+    'sasha',
+    'eliott',
+    'stijn',
   ]);
 
   ensureSheet('PrintLog', ['id', 'timestamp', 'kid_id', 'drawing_id', 'event_type', 'override_by_parent']);
