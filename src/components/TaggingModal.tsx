@@ -98,6 +98,8 @@ export function TaggingModal({
     } catch (err) {
       if (err instanceof ApiError && err.code === 'HOTLINK_BLOCKED') {
         setError(t.tagging.hotlinkError);
+      } else if (err instanceof ApiError && err.message) {
+        setError(`${t.errors.DEFAULT} (${err.message})`);
       } else {
         setError(t.errors.DEFAULT);
       }

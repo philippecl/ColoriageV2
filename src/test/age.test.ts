@@ -14,6 +14,13 @@ describe('computeAge', () => {
     expect(computeAge('2023-12', today)).toBe(3);
   });
 
+  it('handles Google Sheets full Date strings and ISO timestamps', () => {
+    const today = new Date('2026-12-31T12:00:00Z');
+    expect(computeAge('Sun Jul 01 2018 00:00:00 GMT+0200 (Midden-Europese zomertijd)', today)).toBe(8);
+    expect(computeAge('Wed Dec 01 2021 00:00:00 GMT+0100 (Midden-Europese standaardtijd)', today)).toBe(5);
+    expect(computeAge('2023-12-01T00:00:00.000Z', today)).toBe(3);
+  });
+
   it('clamps future or malformed birthdates to 0', () => {
     expect(computeAge('2030-01', new Date('2026-12-31T12:00:00Z'))).toBe(0);
     expect(computeAge('invalid', new Date('2026-12-31T12:00:00Z'))).toBe(0);
