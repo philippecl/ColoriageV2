@@ -92,16 +92,16 @@ export function GalleryPage({
     () => getEligibleDrawings(drawings, kid, new Date(nowMs)),
     [drawings, kid, Math.floor(nowMs / 60_000)]
   );
-  const [batch, setBatch] = useState<Drawing[]>(() => pickRandomBatch(eligible, 15));
+  const [batch, setBatch] = useState<Drawing[]>(() => pickRandomBatch(eligible, 9));
 
   useEffect(() => {
     setBatch((prev) => {
       const eligibleIds = new Set(eligible.map((d) => d.id));
       const stillValid = prev.filter((d) => eligibleIds.has(d.id));
-      if (stillValid.length === Math.min(15, eligible.length) && stillValid.length > 0) {
+      if (stillValid.length === Math.min(9, eligible.length) && stillValid.length > 0) {
         return stillValid;
       }
-      return pickRandomBatch(eligible, 15);
+      return pickRandomBatch(eligible, 9);
     });
   }, [eligible]);
 
@@ -109,7 +109,7 @@ export function GalleryPage({
     setBatch((prev) =>
       pickRandomBatch(
         eligible,
-        15,
+        9,
         prev.map((d) => d.id)
       )
     );
@@ -155,13 +155,13 @@ export function GalleryPage({
           </div>
         ) : (
           <>
-            {eligible.length < 15 && (
+            {eligible.length < 9 && (
               <p className="text-xs font-semibold text-center" style={{ color: 'var(--color-muted)' }}>
                 {t.gallery.smallPool} ({eligible.length} {t.gallery.poolCount})
               </p>
             )}
 
-            <div className="grid grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4" data-testid="gallery-grid">
+            <div className="grid grid-cols-3 gap-3 lg:gap-4" data-testid="gallery-grid">
               {batch.map((drawing) => (
                 <GalleryTile
                   key={drawing.id}

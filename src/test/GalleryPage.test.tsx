@@ -56,20 +56,20 @@ function renderGallery(drawings: Drawing[], fetchImageFallback = vi.fn().mockRes
 }
 
 describe('GalleryPage', () => {
-  it('renders 15 tiles when 20 drawings are eligible and supports Shuffle', async () => {
+  it('renders 9 tiles when 20 drawings are eligible and supports Shuffle', async () => {
     const user = userEvent.setup();
     const twenty = Array.from({ length: 20 }, (_, i) => makeDrawing(`d${i}`));
     renderGallery(twenty);
 
     const grid = screen.getByTestId('gallery-grid');
-    expect(grid.querySelectorAll('button')).toHaveLength(15);
+    expect(grid.querySelectorAll('button')).toHaveLength(9);
 
     const shuffleButtons = screen.getAllByRole('button', { name: /autres dessins/i });
     await user.click(shuffleButtons[0]);
-    expect(screen.getByTestId('gallery-grid').querySelectorAll('button')).toHaveLength(15);
+    expect(screen.getByTestId('gallery-grid').querySelectorAll('button')).toHaveLength(9);
   });
 
-  it('shows small pool notice without duplicates when < 15 drawings', () => {
+  it('shows small pool notice without duplicates when < 9 drawings', () => {
     const six = Array.from({ length: 6 }, (_, i) => makeDrawing(`s${i}`));
     renderGallery(six);
     expect(screen.getByTestId('gallery-grid').querySelectorAll('button')).toHaveLength(6);
