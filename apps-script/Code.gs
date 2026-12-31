@@ -474,6 +474,10 @@ function doPost(e) {
       });
     }
 
+    if (action === 'syncDriveFolder') {
+      return ok_(syncDriveFolder());
+    }
+
     if (action === 'searchImages') {
       var props = PropertiesService.getScriptProperties();
       var provider = String(props.getProperty('SEARCH_PROVIDER') || 'google_cse').toLowerCase();
@@ -685,6 +689,68 @@ function doPost(e) {
   } catch (err) {
     return fail_('SERVER_ERROR', String(err && err.message ? err.message : err));
   }
+}
+
+/**
+ * Scans DRIVE_FOLDER_ID for PNG/JPEG/WebP images not yet listed in the Drawings
+ * sheet and registers them with default metadata so they appear in the app.
+ * Can be run manually from the Apps Script editor or called via POST syncDriveFolder.
+ */
+function syncDriveFolder() {
+  return withLock_(function () {
+    var folder = getDriveFolder_();
+    var sheet = getSpreadsheet_().getSheetByName('Drawings');
+    var existingRows = getSheetRows_('Drawings');
+    var existingFileIds = {};
+    for (var i = 0; i < existingRows.length; i++) {
+      existingFileIds[String(existingRows[i].drive_file_id)] = true;
+    }
+
+    var files = folder.getFiles();
+    var added = 0;
+    var nowIso = new Date().toISOString();
+
+    while (files.hasNext()) {
+      var file = files.next();
+      if (file.isTrashed()) continue;
+      var fileId = file.getId();
+      if (existingFileIds[fileId]) continue;
+
+      var mime = String(file.getMimeType() || '').toLowerCase();
+      if (ACCEPTED_MIME.indexOf(mime) === -1) continue;
+
+      var blob = file.getBlob();
+      var bytes = blob.getBytes();
+      var dims = detectImageDimensions_(bytes, mime);
+      var orientation = dims.width > 0 && dims.width > dims.height ? 'landscape' : 'portrait';
+      var baseName = String(file.getName() || 'Coloriage')
+        .replace(/\.[^/.]+$/, '')
+        .replace(/[_-]+/g, ' ')
+        .trim();
+
+      sheet.appendRow([
+        generateId_('drw'),
+        fileId,
+        file.getUrl(),
+        3,
+        10,
+        '',
+        '',
+        baseName || 'Coloriage',
+        baseName || 'Kleurplaat',
+        orientation,
+        dims.width,
+        dims.height,
+        '',
+        'drive_sync',
+        nowIso,
+        'TRUE',
+      ]);
+      added++;
+    }
+
+    return { added: added };
+  });
 }
 
 function saveDrawingBlob_(blob, mime, bytes, meta, sourceUrl, sourceType) {
