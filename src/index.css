@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+:root {
+  --color-canvas: #FFFBF5;
+  --color-surface: #FFFFFF;
+  --color-ink: #1E293B;
+  --color-muted: #64748B;
+  --color-border: #E2E8F0;
+  --font-display: 'Fredoka', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  --font-body: 'Nunito', ui-rounded, system-ui, sans-serif;
+}
+
+[data-theme="dark"] {
+  --color-canvas: #0F172A;
+  --color-surface: #1E293B;
+  --color-ink: #F8FAFC;
+  --color-muted: #94A3B8;
+  --color-border: #334155;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.paper-frame {
+  background-color: #F8FAFC;
+}
+
+/* Screen-only hiding of the dedicated print sheet */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100%;
+    height: 100%;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible !important;
+  }
+
+  .print-sheet {
+    display: flex !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #FFFFFF !important;
+    filter: none !important;
+    padding: 10mm !important;
+    box-sizing: border-box !important;
+  }
+
+  .print-sheet img {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+    filter: none !important;
+  }
+
+  .print-sheet.is-crisp img {
+    filter: grayscale(100%) contrast(115%) !important;
+  }
+}
