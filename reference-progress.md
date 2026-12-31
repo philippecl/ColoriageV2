@@ -2,8 +2,9 @@
 
 > **Purpose:** Living, step-by-step construction tracker documenting every phase, task, file created, verification command, result, and decision as the app is built.  
 > **Workspace Path:** `/Users/philippe/Library/CloudStorage/GoogleDrive-pclabots@gmail.com/My Drive/AI Apps/Coloriage`  
-> **Status:** Planning Complete — Ready for Implementation (awaiting plan review & execution choice)  
+> **Status:** Implemented & Deployed to GitHub Pages (`https://philippecl.github.io/ColoriageV2/`)  
 > **Last Updated:** 2026-12-31  
+> **Repository:** `https://github.com/philippecl/ColoriageV2`  
 > **Companions:** [reference-specification.md](./reference-specification.md) · [reference-architecture.md](./reference-architecture.md) · [Implementation Plan](./docs/superpowers/plans/2026-12-31-kids-coloring-app.md)
 
 ---
@@ -13,16 +14,25 @@
 | Phase | Scope | Tasks | Status | Verification Gate |
 |---|---|---|---|---|
 | **0. Planning & Alignment** | Audit & harmonize spec/architecture, create tracker & plan | P0 | ✅ Done | Cross-doc consistency audit complete |
-| **1. Scaffold & Theme** | Vite + React 19 + TS + Tailwind v4 + PWA + Vitest setup | Task 1 | ⬜ Pending | `npm run build` & `npm run test` green |
-| **2. Pure Domain Logic** | Types, `age`, `normalize`, `selection`, `cooldown`, `cache`, `imageMeta` | Task 2 | ⬜ Pending | All unit tests green (boundary cases included) |
-| **3. i18n & Theme Context** | Complete FR/NL dictionaries, `useI18n`, `useTheme` | Task 3 | ⬜ Pending | Parity test (`keys(fr) === keys(nl)`) green |
-| **4. Apps Script Backend** | `Code.gs`, `appsscript.json`, `SETUP.md` (Sheet/Drive/Serper/PIN lockout) | Task 4 | ⬜ Pending | Logic/syntax check + manual `SETUP.md` checklist |
-| **5. API Client & Setup** | Typed `client.ts` (`text/plain` POST), `SetupUrlCard` | Task 5 | ⬜ Pending | Mocked fetch unit tests green |
-| **6. Shared UI Shell** | `TopBar`, `OfflineBanner`, `CooldownRing`, `PinModal` | Task 6 | ⬜ Pending | Component tests green |
-| **7. Kid Experience** | `KidPickerPage`, `GalleryPage` (5×3), `PrintPreviewModal`, `PrintSheet` | Tasks 7–9 | ⬜ Pending | Component tests + print CSS verified |
-| **8. Parent Portal** | `TaggingModal`, `Discover`, `Library`, `Kids`, `Settings`, `ParentPage` | Tasks 10–11 | ⬜ Pending | Component tests green |
-| **9. E2E, CI & Deployment** | GitHub Actions GitHub Pages workflow, Playwright iPad/print suite | Task 12 | ⬜ Pending | `npm run build`, `vitest`, `playwright` green |
-| **10. Live Setup & Smoke Test** | Create Drive folder, Sheet, deploy Apps Script, GitHub Pages, real iPad test | Manual | ⬜ Pending | Acceptance criteria checklist 100% |
+| **1. Scaffold & Theme** | Vite + React 19 + TS + Tailwind v4 + PWA + Vitest setup | Task 1 | ✅ Done | `npm run build` & `npm run test` green |
+| **2. Pure Domain Logic** | Types, `age`, `normalize`, `selection`, `cooldown`, `cache`, `imageMeta` | Task 2 | ✅ Done | All unit tests green (boundary + Google Sheets Date fix) |
+| **3. i18n & Theme Context** | Complete FR/NL dictionaries, `useI18n`, `useTheme` | Task 3 | ✅ Done | Parity test (`keys(fr) === keys(nl)`) green |
+| **4. Apps Script Backend** | `Code.gs`, `appsscript.json`, `SETUP.md` (Sheet/Drive/PIN lockout) | Task 4 | ✅ Done | `Code.gs syntax OK` + live `bootstrap` verified |
+| **5. API Client & Setup** | Typed `client.ts` (`text/plain` POST), `SetupUrlCard` | Task 5 | ✅ Done | Mocked fetch unit tests green |
+| **6. Shared UI Shell** | `TopBar`, `OfflineBanner`, `CooldownRing`, `PinModal` | Task 6 | ✅ Done | Component tests green |
+| **7. Kid Experience** | `KidPickerPage`, `GalleryPage` (5×3), `PrintPreviewModal`, `PrintSheet` | Tasks 7–9 | ✅ Done | Component tests + print CSS verified |
+| **8. Parent Portal** | `TaggingModal`, `Discover` (Upload + URL only), `Library`, `Kids`, `Settings`, `ParentPage` | Tasks 10–11 | ✅ Done | Build & tests green |
+| **9. E2E, CI & Deployment** | GitHub Actions GitHub Pages workflow, Playwright config/spec | Task 12 | ✅ Done | `37/37` Vitest tests, `npm run build` green, deployed |
+| **10. Live Setup & Smoke Test** | Drive folder, Sheet, Apps Script Web App, `VITE_APPS_SCRIPT_URL` secret | Manual | 🔄 In Progress | `bootstrap` live; fixing image upload error |
+
+---
+
+## Recent Decisions & Live Updates (2026-12-31)
+
+- **Simplified ingestion (no external search API):** Removed the external search bar from `ParentDiscoverTab.tsx` and dropped `SEARCH_API_KEY` / `SEARCH_CX` / `SEARCH_PROVIDER` requirements from `apps-script/SETUP.md`. Drawings are added manually via **Upload from device**, **Paste Image URL**, or directly into the Google Drive folder (`DRIVE_FOLDER_ID`).
+- **GitHub Pages deployment:** Pushed to `https://github.com/philippecl/ColoriageV2` (`main`). Repository secret `VITE_APPS_SCRIPT_URL` is configured and GitHub Actions workflow (`deploy.yml`) builds and deploys automatically.
+- **Age calculation fix (`0dd860f`):** Google Sheets auto-converts `YYYY-MM` values (e.g., `2018-07`) into full Date strings (e.g., `"Sun Jul 01 2018 00:00:00 GMT+0200..."`). Updated `src/lib/age.ts` to parse `YYYY-MM`, ISO timestamps, and full JS/Sheets Date strings. Verified with unit tests (`37/37` passing).
+- **Error visibility fix (`0dd860f`):** Updated `TaggingModal.tsx` to display the backend `ApiError.message` when adding an image fails, making it easy to diagnose `DRIVE_FOLDER_ID` or Drive permission issues.
 
 ---
 
