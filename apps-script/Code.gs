@@ -476,6 +476,7 @@ function doPost(e) {
 
     if (action === 'searchImages') {
       var props = PropertiesService.getScriptProperties();
+      var provider = String(props.getProperty('SEARCH_PROVIDER') || 'google_cse').toLowerCase();
       var apiKey = props.getProperty('SEARCH_API_KEY');
       if (!apiKey) return fail_('CONFIG_ERROR', 'SEARCH_API_KEY not configured.');
       var quota = getSearchQuota_();
@@ -484,38 +485,77 @@ function doPost(e) {
       var q = String(body.query || '').trim();
       if (!q) return fail_('BAD_REQUEST', 'Empty query.');
       var lang = body.lang === 'nl' ? 'nl' : 'fr';
-      var resp = UrlFetchApp.fetch('https://google.serper.dev/images', {
-        method: 'post',
-        contentType: 'application/json',
-        headers: { 'X-API-KEY': apiKey },
-        payload: JSON.stringify({
-          q: q,
-          num: Math.min(Number(body.count) || 20, 20),
-          gl: lang === 'nl' ? 'be' : 'fr',
-          hl: lang,
-          safe: 'active',
-        }),
-        muteHttpExceptions: true,
-      });
-      if (resp.getResponseCode() !== 200) {
-        return fail_('SEARCH_ERROR', 'Search API returned HTTP ' + resp.getResponseCode());
+      var images = [];
+
+      if (provider === 'google_cse') {
+        var cx = props.getProperty('SEARCH_CX');
+        if (!cx) return fail_('CONFIG_ERROR', 'SEARCH_CX (Programmable Search Engine ID) not configured.');
+        var num = Math.min(Number(body.count) || 10, 10);
+        var cseUrl =
+          'https://www.googleapis.com/customsearch/v1' +
+          '?key=' + encodeURIComponent(apiKey) +
+          '&cx=' + encodeURIComponent(cx) +
+          '&searchType=image' +
+          '&safe=active' +
+          '&num=' + num +
+          '&hl=' + encodeURIComponent(lang) +
+          '&gl=' + encodeURIComponent(lang === 'nl' ? 'be' : 'fr') +
+          '&q=' + encodeURIComponent(q);
+        var cseResp = UrlFetchApp.fetch(cseUrl, { muteHttpExceptions: true });
+        if (cseResp.getResponseCode() !== 200) {
+          return fail_('SEARCH_ERROR', 'Google Custom Search returned HTTP ' + cseResp.getResponseCode());
+        }
+        var cseParsed = JSON.parse(cseResp.getContentText());
+        images = (cseParsed.items || []).map(function (item) {
+          var img = item.image || {};
+          var domain = '';
+          try {
+            domain = String(item.displayLink || img.contextLink || '').replace(/^https?:\/\//, '').split('/')[0];
+          } catch (err) {}
+          return {
+            title: String(item.title || ''),
+            image_url: String(item.link || ''),
+            thumbnail_url: String(img.thumbnailLink || item.link || ''),
+            width: Number(img.width) || 0,
+            height: Number(img.height) || 0,
+            source_domain: domain,
+          };
+        });
+      } else {
+        var resp = UrlFetchApp.fetch('https://google.serper.dev/images', {
+          method: 'post',
+          contentType: 'application/json',
+          headers: { 'X-API-KEY': apiKey },
+          payload: JSON.stringify({
+            q: q,
+            num: Math.min(Number(body.count) || 20, 20),
+            gl: lang === 'nl' ? 'be' : 'fr',
+            hl: lang,
+            safe: 'active',
+          }),
+          muteHttpExceptions: true,
+        });
+        if (resp.getResponseCode() !== 200) {
+          return fail_('SEARCH_ERROR', 'Search API returned HTTP ' + resp.getResponseCode());
+        }
+        var parsed = JSON.parse(resp.getContentText());
+        images = (parsed.images || []).map(function (item) {
+          var domain = '';
+          try {
+            domain = String(item.domain || item.link || '').replace(/^https?:\/\//, '').split('/')[0];
+          } catch (err) {}
+          return {
+            title: String(item.title || ''),
+            image_url: String(item.imageUrl || ''),
+            thumbnail_url: String(item.thumbnailUrl || item.imageUrl || ''),
+            width: Number(item.imageWidth) || 0,
+            height: Number(item.imageHeight) || 0,
+            source_domain: domain,
+          };
+        });
       }
+
       props.setProperty('SEARCH_COUNT_' + quota.date, String(quota.used + 1));
-      var parsed = JSON.parse(resp.getContentText());
-      var images = (parsed.images || []).map(function (item) {
-        var domain = '';
-        try {
-          domain = String(item.domain || item.link || '').replace(/^https?:\/\//, '').split('/')[0];
-        } catch (err) {}
-        return {
-          title: String(item.title || ''),
-          image_url: String(item.imageUrl || ''),
-          thumbnail_url: String(item.thumbnailUrl || item.imageUrl || ''),
-          width: Number(item.imageWidth) || 0,
-          height: Number(item.imageHeight) || 0,
-          source_domain: domain,
-        };
-      });
       return ok_({ results: images, search_quota: getSearchQuota_() });
     }
 

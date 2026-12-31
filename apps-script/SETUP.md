@@ -8,9 +8,10 @@
 4. **Run `setupSheet()` once** from the Apps Script editor toolbar to create the `Kids`, `Drawings`, `PrintLog`, and `Settings` tabs (with Sasha, Eliott, Stijn seed rows and default PIN `1234`).
 5. **Configure Script Properties** (Project Settings → Script Properties):
    - `DRIVE_FOLDER_ID`: your Drive folder ID from step 1
-   - `SEARCH_PROVIDER`: `serper`
-   - `SEARCH_API_KEY`: your Serper.dev API key
-   - `SEARCH_DAILY_CAP`: `30`
+   - `SEARCH_PROVIDER`: `google_cse`
+   - `SEARCH_API_KEY`: your Google Cloud API key (with **Custom Search API** enabled — 100 free searches/day forever on a personal Google account)
+   - `SEARCH_CX`: your **Programmable Search Engine ID** (create one at https://programmablesearchengine.google.com/ with **Search the entire web** + **Image search** enabled)
+   - `SEARCH_DAILY_CAP`: `30` (or up to `100`)
 6. **Deploy → New deployment → Web app**:
    - Execute as: **Me**
    - Who has access: **Anyone**
