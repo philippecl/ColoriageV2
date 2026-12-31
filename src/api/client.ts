@@ -82,6 +82,8 @@ export function createApiClient(baseUrl: string) {
       pin?: string;
     }) => requestPost<LogPrintResponse>({ action: 'logPrint', ...payload }),
     getParentData: (pin: string) => requestPost<ParentData>({ action: 'getParentData', pin }),
+    syncDriveFolder: (pin: string) =>
+      requestPost<{ added: number }>({ action: 'syncDriveFolder', pin }),
     searchImages: (pin: string, query: string, lang: Lang, count: number = 20) =>
       requestPost<SearchImagesResponse>({ action: 'searchImages', pin, query, lang, count }),
     addDrawingFromUrl: (pin: string, imageUrl: string, metadata: DrawingMetadataInput) =>

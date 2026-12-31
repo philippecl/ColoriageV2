@@ -266,6 +266,12 @@ function AppShell() {
               setParentData((prev) => (prev ? { ...prev, search_quota: res.search_quota } : prev));
               return res.results;
             }}
+            onSyncDrive={async () => {
+              if (!client) return 0;
+              const res = await client.syncDriveFolder(parentPin);
+              await refreshParent();
+              return res.added;
+            }}
             onAddFromUrl={async (imageUrl: string, metadata: DrawingMetadataInput) => {
               if (!client) return;
               await client.addDrawingFromUrl(parentPin, imageUrl, metadata);

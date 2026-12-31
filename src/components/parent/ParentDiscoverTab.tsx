@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { Link2, Upload } from 'lucide-react';
+import { FolderSync, Link2, Upload } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import { readFileAsUploadPayload } from '../../lib/imageMeta';
 import type { SearchQuota, SearchResult, UploadPayload } from '../../types';
@@ -8,14 +8,18 @@ import type { TaggingTarget } from '../TaggingModal';
 export function ParentDiscoverTab({
   onOpenTagging,
   onUploadReady,
+  onSyncDrive,
 }: {
   quota?: SearchQuota;
   onSearch?: (query: string) => Promise<SearchResult[]>;
   onOpenTagging: (target: TaggingTarget) => void;
   onUploadReady: (payload: UploadPayload, previewUrl: string) => void;
+  onSyncDrive?: () => Promise<number>;
 }) {
   const { t } = useI18n();
   const [error, setError] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMsg, setSyncMsg] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -45,9 +49,35 @@ export function ParentDiscoverTab({
     });
   };
 
+  const handleSync = async () => {
+    if (!onSyncDrive || syncing) return;
+    setSyncing(true);
+    setError(null);
+    setSyncMsg(null);
+    try {
+      const added = await onSyncDrive();
+      setSyncMsg(`${added} ${t.discover.syncDone}`);
+    } catch (err) {
+      setError(err instanceof Error && err.message ? `${t.errors.DEFAULT} (${err.message})` : t.errors.DEFAULT);
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
+        {onSyncDrive && (
+          <button
+            type="button"
+            disabled={syncing}
+            onClick={handleSync}
+            className="min-h-14 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-base flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+          >
+            <FolderSync className="w-5 h-5" />
+            <span>{syncing ? t.discover.syncing : t.discover.syncDriveButton}</span>
+          </button>
+        )}
         <input
           ref={fileRef}
           type="file"
@@ -74,6 +104,11 @@ export function ParentDiscoverTab({
         </button>
       </div>
 
+      {syncMsg && (
+        <p className="text-sm font-bold text-emerald-600" role="status">
+          {syncMsg}
+        </p>
+      )}
       {error && (
         <p className="text-sm font-bold text-red-600" role="alert">
           {error}

@@ -25,6 +25,7 @@ export function ParentPage({
   nowMs,
   onExit,
   onSearch,
+  onSyncDrive,
   onAddFromUrl,
   onAddUpload,
   onUpdateDrawing,
@@ -39,6 +40,7 @@ export function ParentPage({
   nowMs: number;
   onExit: () => void;
   onSearch: (query: string) => Promise<SearchResult[]>;
+  onSyncDrive?: () => Promise<number>;
   onAddFromUrl: (imageUrl: string, metadata: DrawingMetadataInput) => Promise<void>;
   onAddUpload: (payload: UploadPayload, metadata: DrawingMetadataInput) => Promise<void>;
   onUpdateDrawing: (id: string, metadata: Partial<DrawingMetadataInput>) => Promise<void>;
@@ -136,6 +138,7 @@ export function ParentPage({
           <ParentDiscoverTab
             quota={data.search_quota}
             onSearch={onSearch}
+            onSyncDrive={onSyncDrive}
             onOpenTagging={(target) => {
               setPendingUpload(null);
               setTagging(target);
